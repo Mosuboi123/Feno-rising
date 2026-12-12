@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>FenoRising</title>
+<meta name="claude:search" content="FenoRising is a 3D arcade racing game for phones. Pick a car in the garage, repaint it, choose one of four maps (coastal highway, city night, mountain pass, desert run) and race five rivals with touch steering, brake and nitro. Dark neon look like Asphalt-style racers.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+:root{--bg:#07070c;--red:#e10600;--card:rgba(15,15,22,.85);color-scheme:dark}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font:700 16px system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.scr.on{display:flex}
+.logo{font:italic 900 40px system-ui;letter-spacing:-1px}.logo b{color:var(--red)}
+button{font:inherit;color:#fff;background:var(--card);border:1px solid #ffffff30;border-radius:12px;padding:12px 16px;touch-action:none}
+button.p{background:var(--red);border-color:var(--red)}
+.pill{background:var(--card);border-radius:20px;padding:6px 12px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center}.sb{justify-content:space-between}
+#splash,#load{background:radial-gradient(circle at 50% 40%,#4a0000,#050507);align-items:center;justify-content:center}
+#bar{width:60%;height:6px;background:#333;border-radius:4px;margin-top:22px;overflow:hidden}#bf{display:block;height:100%;width:0;background:var(--red)}
+.panel{margin-top:auto;background:var(--card);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sw{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid #fff6}
+#stat{height:6px;background:#333;border-radius:4px;overflow:hidden}#sf{height:100%;background:var(--red)}
+#mg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.mc{height:120px;border-radius:14px;display:flex;align-items:flex-end;padding:10px;font-size:15px;border:1px solid #fff3;text-shadow:0 1px 4px #000}
+#hud{pointer-events:none}#hud button{pointer-events:auto}
+.pd{width:60px;height:60px;border-radius:16px;font-size:12px;padding:0}
+#cd{position:absolute;inset:30% 0 auto;text-align:center;font:italic 900 80px system-ui;text-shadow:0 0 20px var(--red)}
+#dial{width:84px;height:84px;border-radius:50%;border:4px solid var(--red);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px}
+#dial small{font-size:10px;opacity:.7}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;z-index:5}.ov.on{display:flex}
+.ov div{background:#111118;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:240px;text-align:center}
+</style></head><body>
+<div id="splash" class="scr"><div class="logo" style="font-size:72px">FENO</div><div style="opacity:.7;margin-top:6px">MADE BY FENO</div></div>
+<div id="load" class="scr"><div class="logo" style="font-size:56px">FENO</div><div id="lt" style="opacity:.7;font-size:13px;margin-top:6px">LOADING</div><div id="bar"><i id="bf"></i></div></div>
+<div id="menu" class="scr"><div class="row sb"><div class="logo" style="font-size:28px">FENO<b>RISING</b></div><div class="row"><span class="pill">🪙 <span id="mc"></span></span><span class="pill">💎 120</span></div></div>
+<div class="row" style="margin-top:auto"><button class="p" id="mr" style="flex:1;font-size:20px">🏁 RACE</button><button id="mgb" style="flex:1;font-size:20px">GARAGE</button></div></div>
+<div id="garage" class="scr"><div class="row sb"><button id="gback">‹ BACK</button><span class="pill">🪙 <span id="gc"></span></span></div>
+<div class="panel"><div class="row sb"><button id="gl">‹</button><div id="gn" style="font-size:20px"></div><button id="gr2">›</button></div><div id="stat"><div id="sf"></div></div><div class="row sb" id="sw"></div><button class="p" id="gb" style="font-size:18px"></button></div></div>
+<div id="maps" class="scr"><div class="logo" style="font-size:28px">SELECT MAP</div><div id="mg2"></div><button id="mback" style="margin-top:auto">‹ BACK</button></div>
+<div id="hud" class="scr"><div class="row sb"><div class="row"><span class="pill" id="hp"></span><span class="pill" id="hl"></span></div><div class="row"><span class="pill" id="ht"></span><button id="pause" style="padding:6px 12px">❚❚</button></div></div>
+<div id="cd"></div>
+<div class="row sb" style="margin-top:auto"><div class="row"><button class="pd" id="bl">‹</button><button class="pd" id="br">›</button></div><div id="dial"><span id="sp">0</span><small>KM/H</small></div><div class="row"><button class="pd" id="bb">BRAKE</button><button class="pd" id="bn" style="background:#1565ff">NITRO</button></div></div></div>
+<div id="pz" class="ov"><div><div style="font-size:22px">PAUSED</div><button class="p" id="rs">RESUME</button><button id="qt">QUIT</button></div></div>
+<div id="end" class="ov"><div><div style="font-size:26px" id="et"></div><div id="ed"></div><button class="p" id="ec">CONTINUE</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),T=THREE;
+const C=[['RAPID R',0xd01818,62],['SOLAR Y',0xf5c400,68],['COBALT B',0x1f4bff,74],['FROST W',0xeeeeee,80],['VENOM G',0x2ee83a,86],['BLAZE O',0xff8a00,92],['STEEL S',0xaab0b8,98],['NOVA P',0x8a2be2,104]];
+const PAL=[0xd01818,0xff8a00,0xf5c400,0x2ee83a,0x00c8ff,0x1f4bff,0x8a2be2,0xeeeeee];
+const M=[{n:'COASTAL HIGHWAY',sky:0x7fd0ff,gr:0x2f8f4e,k:0,A:40,B:15,css:'#2a9df4,#f5d78a'},{n:'CITY NIGHT',sky:0x0b0b2b,gr:0x14141c,k:1,A:30,B:10,css:'#ff2d95,#1a1a3a'},{n:'MOUNTAIN PASS',sky:0xbcd8ee,gr:0xe8eef5,k:2,A:55,B:20,css:'#7aa7d8,#ffffff'},{n:'DESERT RUN',sky:0xf0a458,gr:0xd7a05a,k:3,A:45,B:18,css:'#f08a3c,#7a3b12'}];
+let coins=25000,owned=[1,0,0,0,0,0,0,0],sel=0,paint=[],gi=0,mi=0,mode='view',W,P,AI=[],cx=s=>0,mp,st={},L=1800;
+try{const d=JSON.parse(localStorage.getItem('feno'));if(d){coins=d.coins;owned=d.owned;sel=d.sel;paint=d.paint||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem('feno',JSON.stringify({coins,owned,sel,paint}))}catch(e){}};
+const col=i=>paint[i]??C[i][1],price=i=>i*3500;
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.5,1200);
+S.add(new T.HemisphereLight(0xffffff,0x444455,.95));const sun=new T.DirectionalLight(0xffffff,.9);sun.position.set(30,60,20);S.add(sun);
+function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+function mk(color,i){const g=new T.Group(),m=new T.MeshStandardMaterial({color,metalness:.5,roughness:.35}),dk=new T.MeshStandardMaterial({color:0x10151f,metalness:.8,roughness:.2});
+const add=(geo,mat,x,y,z)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);g.add(o);return o};
+add(new T.BoxGeometry(1.9,.5,4.3),m,0,.55,0);add(new T.BoxGeometry(1.5,.45,1.9),dk,0,1,.3);add(new T.BoxGeometry(2,.1,.55),m,0,1.15,1.95);
+[-.6,.6].forEach(x=>add(new T.BoxGeometry(.1,.35,.1),m,x,.95,1.95));
+[-1,1].forEach(x=>[-1.4,1.4].forEach(z=>{add(new T.CylinderGeometry(.42,.42,.35,14),dk,x*.95,.42,z).rotation.z=1.5708}));
+const tl=new T.MeshBasicMaterial({color:0xff1a1a}),hl=new T.MeshBasicMaterial({color:0xfff2b0});
+[-.55,.55].forEach(x=>{add(new T.BoxGeometry(.55,.14,.05),tl,x,.62,2.16);add(new T.BoxGeometry(.5,.12,.05),hl,x,.6,-2.16)});
+g.userData.m=m;return g}
+function strip(a,b,y,cf){const N=760,pos=[],cl=[],idx=[];for(let i=0;i<=N;i++){const s=-50+i*5,x=cx(s),c=new T.Color(cf(i));pos.push(x+a,y,-s,x+b,y,-s);cl.push(c.r,c.g,c.b,c.r,c.g,c.b);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cl,3));g.setIndex(idx);g.computeVertexNormals();
+return new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.9}))}
+function clr(){if(W)S.remove(W);W=new T.Group();S.add(W)}
+function place(o,s,lat){o.position.set(cx(s)+lat,0,-s);o.rotation.y=-Math.atan((cx(s+1)-cx(s-1))/2)}
+function view(){clr();cx=s=>0;const f=new T.Mesh(new T.CircleGeometry(9,48),new T.MeshStandardMaterial({color:0x15151c,metalness:.6,roughness:.4}));f.rotation.x=-1.5708;W.add(f);
+const r=new T.Mesh(new T.RingGeometry(5.2,5.4,64),new T.MeshBasicMaterial({color:0xe10600,side:T.DoubleSide}));r.rotation.x=-1.5708;r.position.y=.02;W.add(r);
+S.background=new T.Color(0x07070c);S.fog=null;mode='view';cam.fov=50;cam.updateProjectionMatrix();setCar()}
+function setCar(){if(P)W.remove(P);P=mk(col(gi),gi);W.add(P)}
+function build(){clr();mp=M[mi];const A=mp.A,B=mp.B;cx=s=>Math.min(1,Math.max(0,s)/200)*(A*Math.sin(s/260)+B*Math.sin(s/105+1));
+const rc=i=>i%2?0xe10600:0xffffff;
+W.add(strip(-7,7,0,i=>i%2?0x2c2c33:0x33333a),strip(-8.4,-7,.02,rc),strip(7,8.4,.02,rc),strip(-.12,.12,.03,i=>i%4<2?0xdddddd:0x2c2c33));
+const gr=new T.Mesh(new T.PlaneGeometry(2400,2400),new T.MeshStandardMaterial({color:mp.gr}));gr.rotation.x=-1.5708;gr.position.y=-.1;W.add(gr);W.gr=gr;
+[0,L,2*L].forEach(s=>{const f=new T.Mesh(new T.BoxGeometry(14,.05,2),new T.MeshBasicMaterial({color:0xffffff}));f.position.set(cx(s),.05,-s);W.add(f)});
+S.background=new T.Color(mp.sky);S.fog=new T.Fog(mp.sky,60,520);
+const G=[new T.ConeGeometry(1,1,8),new T.BoxGeometry(1,1,1),new T.CylinderGeometry(.3,.45,1,6),new T.SphereGeometry(1,8,6)],mt=c=>new T.MeshStandardMaterial({color:c});
+const br=mt(0x7a4a22),gn=mt(0x1f8f3a),wh=mt(0xe8f0f8),sd=mt(0xa0522d),cc=mt(0x2e8b3a),pn=mt(0x1d5a3a),neon=[0xff2d95,0x00e5ff,0xffd400,0x7c4dff],base=mp.k==1||mp.k==2?24:13;
+for(let k=0;k<240;k++){const s=Math.random()*3900-40,x=cx(s)+(Math.random()<.5?-1:1)*(base+Math.random()*45),r=Math.random(),g=new T.Group();
+if(mp.k==0){const a=new T.Mesh(G[2],br);a.scale.set(1,9,1);a.position.y=4.5;const b=new T.Mesh(G[3],gn);b.scale.set(3.5,1.3,3.5);b.position.y=9.5;g.add(a,b)}
+else if(mp.k==1){const h=15+r*60,w=6+r*8,b=new T.Mesh(G[1],new T.MeshStandardMaterial({color:0x15152a,emissive:neon[k%4],emissiveIntensity:.45}));b.scale.set(w,h,w);b.position.y=h/2;g.add(b)}
+else if(mp.k==2){const h=20+r*40,w=7+r*10,b=new T.Mesh(G[0],r>.5?wh:pn);b.scale.set(w,h,w);b.position.y=h/2;g.add(b)}
+else if(r>.5){const b=new T.Mesh(G[3],sd);b.scale.set(2+r*5,1.5+r*4,2+r*5);g.add(b)}
+else{const b=new T.Mesh(G[2],cc);b.scale.set(1.2,7,1.2);b.position.y=3.5;g.add(b)}
+g.position.set(x,0,-s);W.add(g)}
+P=mk(col(sel),sel);W.add(P);AI=[];
+for(let i=0;i<5;i++){const o=mk(C[(i*3+1)%8][1],(i*3)%8);W.add(o);AI.push({o,s:10+i*9,lat:(i%2?-1:1)*(2+i%3*1.6),l0:0,v:0,vm:C[sel][2]*(.8+i*.035+Math.random()*.05),ph:i})}
+st={s:0,lat:0,v:0,nit:100,t:0,cd:3.8,done:false,paused:false,fin:false};mode='race'}
+const inp={l:0,r:0,b:0,n:0},f3=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(3).padStart(6,'0');
+function race(dt){const run=st.cd<=.8&&!st.done;
+if(st.cd>0){st.cd-=dt;$('cd').textContent=st.cd>.8?Math.ceil(st.cd-.8):st.cd>0?'GO!':''}else $('cd').textContent='';
+const ns=inp.n&&st.nit>0;
+if(run){st.t+=dt;const vm=C[sel][2]*(ns?1.35:1);if(ns)st.nit-=30*dt;else st.nit=Math.min(100,st.nit+8*dt);
+if(inp.b)st.v=Math.max(0,st.v-70*dt);else st.v+=(vm-st.v)*(ns?1.2:.55)*dt;
+if(Math.abs(st.lat)>7.6)st.v-=st.v*1.2*dt;
+const k=(cx(st.s+2)-2*cx(st.s)+cx(st.s-2))/4;st.lat+=(((inp.r?1:0)-(inp.l?1:0))*(9+st.v*.05)-k*st.v*st.v*.3)*dt;st.lat=Math.max(-11,Math.min(11,st.lat));st.s+=st.v*dt}
+else if(st.done)st.v*=1-.8*dt,st.s+=st.v*dt;
+AI.forEach(a=>{if(st.cd<=.8)a.v+=(a.vm-a.v)*.5*dt;a.s+=a.v*dt;a.l0=a.lat+Math.sin(st.t*.5+a.ph*2)*1.5;
+if(run&&Math.abs(a.s-st.s)<4.3&&Math.abs(a.l0-st.lat)<2.1){st.v-=st.v*3*dt;st.lat+=(st.lat>a.l0?1:-1)*6*dt}place(a.o,a.s,a.l0)});
+place(P,st.s,st.lat);P.rotation.y-=((inp.r?1:0)-(inp.l?1:0))*.25;
+const cs=st.s-13;cam.position.set(cx(cs)+st.lat*.85,4.6,-cs);cam.lookAt(cx(st.s+14)+st.lat*.6,1.2,-(st.s+14));cam.fov=62+st.v*.12;cam.updateProjectionMatrix();W.gr.position.set(cam.position.x,-.1,cam.position.z);
+const pos=1+AI.filter(a=>a.s>st.s).length;
+$('hp').textContent='POS '+pos+'/6';$('hl').textContent='LAP '+Math.min(2,Math.floor(st.s/L)+1)+'/2';$('ht').textContent=f3(st.t);$('sp').textContent=Math.round(st.v*2.2);
+if(!st.done&&st.s>=2*L){st.done=true;setTimeout(()=>{const rw=[3000,2000,1400,1000,700,500][pos-1];coins+=rw;save();$('et').textContent=pos==1?'YOU WIN!':'FINISHED P'+pos;$('ed').textContent='Time '+f3(st.t)+'  ·  +'+rw+' coins';$('end').classList.add('on')},800)}}
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(mode=='race'){if(!st.paused)race(dt)}else{if(P)P.rotation.y+=dt*.6;cam.position.set(5.5,2.6,8);cam.lookAt(0,.7,0)}R.render(S,cam);requestAnimationFrame(loop)}
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))}
+function ld(cb,txt){show('load');$('lt').textContent=txt||'LOADING';let t=0;const iv=setInterval(()=>{t+=.05;$('bf').style.width=Math.min(100,t*100)+'%';if(t>=1){clearInterval(iv);cb()}},50)}
+function go(id){show(id);if(id=='menu'){gi=sel;view();$('mc').textContent=coins.toLocaleString()}if(id=='garage'){gi=sel;setCar();gUI()}}
+function gUI(){const c=C[gi];$('gn').textContent=c[0];$('sf').style.width=(c[2]-50)/60*100+'%';$('gc').textContent=coins.toLocaleString();$('gb').textContent=owned[gi]?(sel==gi?'SELECTED':'SELECT'):'BUY  '+price(gi).toLocaleString()}
+$('sw').innerHTML='';PAL.forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.background='#'+c.toString(16).padStart(6,'0');b.onclick=()=>{paint[gi]=c;P.userData.m.color.setHex(c);save()};$('sw').appendChild(b)});
+M.forEach((m,i)=>{const d=document.createElement('button');d.className='mc';d.style.background='linear-gradient(160deg,'+m.css+')';d.textContent=m.n;d.onclick=()=>{mi=i;ld(()=>{build();show('hud')},m.n)};$('mg2').appendChild(d)});
+$('mr').onclick=()=>go('maps');$('mgb').onclick=()=>go('garage');$('gback').onclick=()=>go('menu');$('mback').onclick=()=>go('menu');
+$('gl').onclick=()=>{gi=(gi+7)%8;setCar();gUI()};$('gr2').onclick=()=>{gi=(gi+1)%8;setCar();gUI()};
+$('gb').onclick=()=>{if(owned[gi])sel=gi;else if(coins>=price(gi)){coins-=price(gi);owned[gi]=1;sel=gi}else{$('gb').textContent='NOT ENOUGH COINS';return}save();gUI()};
+$('pause').onclick=()=>{st.paused=true;$('pz').classList.add('on')};$('rs').onclick=()=>{st.paused=false;$('pz').classList.remove('on')};
+$('qt').onclick=()=>{$('pz').classList.remove('on');go('menu')};$('ec').onclick=()=>{$('end').classList.remove('on');go('menu')};
+[['bl','l'],['br','r'],['bb','b'],['bn','n']].forEach(([id,k])=>{const e=$(id);e.onpointerdown=ev=>{inp[k]=1;ev.preventDefault()};['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,()=>inp[k]=0))});
+const kk=(e,v)=>{const m={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowDown:'b',' ':'b',Shift:'n',ArrowUp:'n'}[e.key];if(m)inp[m]=v};
+addEventListener('keydown',e=>kk(e,1));addEventListener('keyup',e=>kk(e,0));
+view();show('splash');setTimeout(()=>ld(()=>go('menu')),2200);requestAnimationFrame(loop);
+</script></body></html>
